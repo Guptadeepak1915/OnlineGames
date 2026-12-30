@@ -1,0 +1,54 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "profiles": {
+      ".read": "auth != null",
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['displayName', 'updatedAt']) && newData.child('displayName').isString() && newData.child('displayName').val().length >= 2 && newData.child('displayName').val().length <= 24"
+      }
+    },
+    "presence": {
+      "$uid": {
+        ".read": "auth != null",
+        "$session": {
+          ".read": "auth != null",
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['page', 'lastSeen'])"
+        }
+      }
+    },
+    "friendRequests": {
+      "$toUid": {
+        ".read": "auth != null && auth.uid === $toUid",
+        "$fromUid": {
+          ".read": "auth != null && (auth.uid === $toUid || auth.uid === $fromUid)",
+          ".write": "auth != null && ((auth.uid === $fromUid && !data.exists() && newData.child('fromUid').val() === auth.uid) || (auth.uid === $toUid && !newData.exists()))",
+          ".validate": "!newData.exists() || (newData.hasChildren(['fromUid', 'fromName', 'createdAt']) && newData.child('fromUid').val() === $fromUid)"
+        }
+      }
+    },
+    "friends": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$friendUid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && (auth.uid === $uid || auth.uid === $friendUid)",
+          ".validate": "!newData.exists() || newData.val() === true"
+        }
+      }
+    },
+    "invites": {
+      "$toUid": {
+        ".read": "auth != null && auth.uid === $toUid",
+        "$inviteId": {
+          ".read": "auth != null && (auth.uid === $toUid || auth.uid === data.child('fromUid').val())",
+          ".write": "auth != null && ((auth.uid === newData.child('fromUid').val() && !data.exists()) || (auth.uid === $toUid && data.exists()))",
+          ".validate": "!newData.exists() || (newData.hasChildren(['fromUid', 'fromName', 'game', 'status', 'createdAt']) && newData.child('game').isString() && newData.child('status').isString())"
+        }
+      }
+    }
+  }
+}
