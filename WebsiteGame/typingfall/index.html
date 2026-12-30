@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+  <link rel="canonical" href="https://onlinefreegame.netlify.app/typingfall/">
+  <title>Typing Fall - Falling Words Typing Game</title>
+  <meta name="description" content="Type falling words before they reach the danger line across 5 escalating levels. Earn points, build streaks and beat your best score in this free browser typing game.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+  <div class="wrap typing-wrap">
+    <section class="fullscreen-stage" id="fullscreenStage">
+      <header class="tf-header">
+        <div class="logo">TYPING<span>FALL</span></div>
+        <div class="hdr-right">
+          <div class="pill">Best<b id="hdrBest">0</b></div>
+          <button class="icon-btn" id="fullscreenBtn" type="button" title="Toggle Fullscreen" aria-label="Toggle fullscreen">⛶</button>
+          <a class="icon-btn" href="../index.html" style="text-decoration:none">All games</a>
+        </div>
+      </header>
+
+      <main class="game-shell" id="gameShell">
+      <div class="hud">
+        <div class="hud-box"><small>Score</small><strong id="score">0</strong></div>
+        <div class="hud-box level-box"><small id="levelName">Lvl 1</small><strong id="levelNum">1</strong></div>
+        <div class="hud-box lives-box"><small>Lives</small><strong id="lives">♥♥♥</strong></div>
+        <div class="hud-box"><small>Streak</small><strong id="streak">0</strong></div>
+        <button class="pause-btn" id="pauseBtn" type="button" aria-label="Pause game">Ⅱ</button>
+      </div>
+
+      <div class="level-progress" aria-label="Level progress">
+        <div class="level-progress-fill" id="levelProgressFill"></div>
+      </div>
+
+      <div class="arena" id="arena" data-level="1" aria-label="Falling words game area">
+        <div class="stars"></div>
+        <div class="level-banner hidden" id="levelBanner">
+          <strong id="levelBannerTitle">LEVEL 2</strong>
+          <span id="levelBannerSub">DRIFT</span>
+        </div>
+        <div class="danger-line"><span>DANGER</span></div>
+      </div>
+
+      <div class="typing-bar">
+        <label for="wordInput">Type a word</label>
+        <input id="wordInput" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Start typing..." disabled>
+      </div>
+
+      <div class="overlay" id="menu">
+        <div class="card">
+          <span class="card-kicker">5 ESCALATING LEVELS</span>
+          <h1>TYPING<br><span>FALL</span></h1>
+          <p>Choose a starting level and clear words before they hit the danger line.</p>
+          <div class="level-picker" id="levelPicker" role="group" aria-label="Choose starting level"></div>
+          <button class="btn" id="playBtn" type="button">Play now</button>
+          <div class="stats">
+            <div class="stat"><small>Best score</small><strong id="menuBest">0</strong></div>
+            <div class="stat"><small>Best level</small><strong id="menuBestLevel">1</strong></div>
+            <div class="stat"><small>Lives</small><strong>3</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overlay hidden" id="pauseMenu">
+        <div class="card">
+          <h2>Game paused</h2>
+          <p id="pauseLevelInfo">Level 1 · Breeze</p>
+          <button class="btn" id="resumeBtn" type="button">Resume</button>
+          <button class="btn alt" id="pauseRestartBtn" type="button">Restart</button>
+          <button class="btn ghost" id="pauseMenuBtn" type="button">Change level</button>
+        </div>
+      </div>
+
+      <div class="overlay hidden" id="gameOver">
+        <div class="card">
+          <h2>Game over</h2>
+          <div class="big-score" id="finalScore">0</div>
+          <div class="badge hidden" id="newBest">New best!</div>
+          <p id="overMessage"></p>
+          <div class="stats">
+            <div class="stat"><small>Best</small><strong id="overBest">0</strong></div>
+            <div class="stat"><small>Level</small><strong id="overLevel">1</strong></div>
+            <div class="stat"><small>Words</small><strong id="overWords">0</strong></div>
+          </div>
+          <button class="btn" id="againBtn" type="button">Play again</button>
+          <button class="btn alt" id="overMenuBtn" type="button">Change level</button>
+          <button class="btn ghost" id="shareBtn" type="button">Share score</button>
+        </div>
+      </div>
+      </main>
+    </section>
+
+    <section class="info">
+      <h2>How to play Typing Fall</h2>
+      <p>Pick a starting level from <strong>Breeze (Lvl 1)</strong> to <strong>Turbo (Lvl 5)</strong>. Type each falling word exactly as shown to clear it before it reaches the danger line. Faster clears, longer streaks, and higher levels earn bigger point multipliers.</p>
+      <h2>Levels and lives</h2>
+      <p>You have 3 lives. A life is lost whenever a word touches the danger line. Clearing enough words advances you to the next level with a new backdrop, tougher words, faster falling speed, and <strong>+1 bonus life</strong> (up to 3).</p>
+    </section>
+
+    <footer>
+      <a href="../index.html">Games</a><a href="../blog/">Blog</a><a href="../privacy.html">Privacy Policy</a><a href="../about.html">About</a>
+    </footer>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="js/levels.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

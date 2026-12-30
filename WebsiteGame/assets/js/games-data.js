@@ -142,7 +142,7 @@ const GAMES = [
     desc: "Connect all nodes in one continuous unbroken line without lifting your finger or retracing any path.",
     bestKey: "onelinepuzzle_best",
     art: "OL", c1: '#ffd23f', c2: '#3b1b6b',
-    isNew: true
+    isNew: false
   },
   {
     id: "fruitslice",
@@ -152,7 +152,7 @@ const GAMES = [
     desc: "Slice flying juicy fruits, chain massive katana combos, and steer clear of explosive black bombs.",
     bestKey: "fruitslice_best",
     art: "FS", c1: '#3df2e0', c2: '#2a0f2e',
-    isNew: true
+    isNew: false
   },
   {
     id: "targethit",
@@ -162,6 +162,16 @@ const GAMES = [
     desc: "Throw knives at rotating targets without hitting previous objects. Slice apples and defeat armored bosses!",
     bestKey: "targethit_best",
     art: "TH", c1: '#3df2e0', c2: '#120d2b',
+    isNew: false
+  },
+  {
+    id: "typingfall",
+    name: "Typing Fall",
+    folder: "typingfall/",
+    category: "Word",
+    desc: "Type falling words before they reach the danger line. Build streaks and chase a new high score.",
+    bestKey: "typingfall_best",
+    art: "TF", c1: '#3df2e0', c2: '#7c3aed',
     isNew: true
   }
 ];
