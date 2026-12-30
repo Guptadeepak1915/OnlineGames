@@ -14,61 +14,120 @@ window.WoodLineEulerianSolver = class EulerianSolver {
     return odd;
   }
 
-  // Finds full trail starting from current or optimal node using Fleury / Hierholzer
+  static isConnected(nodeCount, edges, requiredStart = null) {
+    if (edges.length === 0) return true;
+    const adj = Array.from({ length: nodeCount }, () => []);
+    const active = new Set();
+    edges.forEach(([u, v]) => {
+      adj[u].push(v);
+      adj[v].push(u);
+      active.add(u);
+      active.add(v);
+    });
+    if (requiredStart !== null && !active.has(requiredStart)) {
+      return false;
+    }
+    const start = requiredStart !== null ? requiredStart : edges[0][0];
+    const visited = new Set([start]);
+    const queue = [start];
+    while (queue.length > 0) {
+      const u = queue.shift();
+      for (let i = 0; i < adj[u].length; i++) {
+        const v = adj[u][i];
+        if (!visited.has(v)) {
+          visited.add(v);
+          queue.push(v);
+        }
+      }
+    }
+    return visited.size === active.size;
+  }
+
+  // Finds full Eulerian trail starting from current or optimal node in O(E) using Hierholzer's algorithm
   static solve(nodeCount, unvisitedEdges, startNode = null) {
     if (unvisitedEdges.length === 0) return [];
 
-    const oddNodes = this.getOddDegreeNodes(nodeCount, unvisitedEdges);
-
-    // If no start node specified:
-    let start = startNode;
-    if (start === null) {
-      if (oddNodes.length === 2) {
-        start = oddNodes[0];
-      } else if (oddNodes.length === 0) {
-        start = unvisitedEdges[0][0];
-      } else {
-        return null; // Unsolvable from this state
-      }
-    } else {
-      // If start node specified, check if valid starting point:
-      if (oddNodes.length === 2 && !oddNodes.includes(start)) {
-        return null; // Player must start from an odd node!
+    // Deduplicate undirected edges so hint always aligns with visitedEdges Set
+    const seen = new Set();
+    const edgeList = [];
+    for (let i = 0; i < unvisitedEdges.length; i++) {
+      const u = unvisitedEdges[i][0];
+      const v = unvisitedEdges[i][1];
+      if (u === v) continue;
+      const key = u < v ? `${u}-${v}` : `${v}-${u}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        edgeList.push({ u, v, origIdx: i, used: false });
       }
     }
 
-    // Backtracking DFS to find exact Eulerian path
-    const edgeList = unvisitedEdges.map((e, idx) => ({
-      u: e[0],
-      v: e[1],
-      origIdx: idx,
-      used: false,
-    }));
+    if (edgeList.length === 0) return [];
+
+    const pairs = edgeList.map((e) => [e.u, e.v]);
+    const oddNodes = this.getOddDegreeNodes(nodeCount, pairs);
+
+    if (oddNodes.length !== 0 && oddNodes.length !== 2) {
+      return null; // Unsolvable from this state
+    }
+
+    let start = startNode;
+    if (start === null) {
+      start = oddNodes.length === 2 ? oddNodes[0] : edgeList[0].u;
+    } else {
+      if (oddNodes.length === 2 && !oddNodes.includes(start)) {
+        return null; // Player must start from an odd-degree node
+      }
+    }
+
+    if (!this.isConnected(nodeCount, pairs, start)) {
+      return null; // Remaining edges are disconnected from current node
+    }
+
+    // Build adjacency lists
     const adj = Array.from({ length: nodeCount }, () => []);
     edgeList.forEach((e) => {
       adj[e.u].push({ to: e.v, edge: e });
       adj[e.v].push({ to: e.u, edge: e });
     });
 
-    const path = [];
-    const totalEdges = edgeList.length;
+    // Hierholzer's algorithm (iterative, O(E))
+    const edgeIdxPtr = new Array(nodeCount).fill(0);
+    const stack = [{ node: start, edgeIdx: -1 }];
+    const reversedPath = [];
 
-    function dfs(u, count) {
-      if (count === totalEdges) return true;
-      for (let i = 0; i < adj[u].length; i++) {
-        const { to, edge } = adj[u][i];
-        if (!edge.used) {
-          edge.used = true;
-          path.push({ from: u, to, edgeIdx: edge.origIdx });
-          if (dfs(to, count + 1)) return true;
-          edge.used = false;
-          path.pop();
-        }
+    while (stack.length > 0) {
+      const top = stack[stack.length - 1];
+      const u = top.node;
+      const list = adj[u];
+
+      while (edgeIdxPtr[u] < list.length && list[edgeIdxPtr[u]].edge.used) {
+        edgeIdxPtr[u]++;
       }
-      return false;
+
+      if (edgeIdxPtr[u] < list.length) {
+        const { to, edge } = list[edgeIdxPtr[u]];
+        edgeIdxPtr[u]++;
+        edge.used = true;
+        stack.push({ node: to, edgeIdx: edge.origIdx });
+      } else {
+        stack.pop();
+        reversedPath.push(top);
+      }
     }
 
-    const found = dfs(start, 0);
-    return found ? path : null;
+    if (reversedPath.length - 1 !== edgeList.length) {
+      return null;
+    }
+
+    reversedPath.reverse();
+    const path = [];
+    for (let i = 1; i < reversedPath.length; i++) {
+      path.push({
+        from: reversedPath[i - 1].node,
+        to: reversedPath[i].node,
+        edgeIdx: reversedPath[i].edgeIdx,
+      });
+    }
+    return path;
   }
 };

@@ -50,6 +50,8 @@
       // Time tracking
       this.startTime = 0;
       this.timerInterval = null;
+      this.winTimer = null;
+      this.stageCleared = false;
 
       this.initDOMElements();
       this.initCanvas();
@@ -59,7 +61,7 @@
       this.saveProgress();
       this.renderGallery();
       this.updateHintDisplay();
-      if (this.visitedEdges.size === this.currentLevel.edges.length) {
+      if (this.visitedEdges.size === this.getUniqueEdgeCount()) {
         this.onStageClear();
       }
     }
@@ -222,6 +224,9 @@
       this.currentLevelIndex = index;
       this.currentLevel = LEVELS[index];
 
+      clearTimeout(this.winTimer);
+      this.winTimer = null;
+      this.stageCleared = false;
       this.currentNode = null;
       this.visitedEdges.clear();
       this.moveHistory = [];
@@ -437,6 +442,27 @@
           ctx.stroke();
         }
       });
+
+      // 6. Subtle Start-Node Indicator when level requires an odd-degree start
+      if (this.currentNode === null && this.visitedEdges.size === 0) {
+        const oddNodes = EulerianSolver.getOddDegreeNodes(
+          lvl.nodes.length,
+          lvl.edges,
+        );
+        if (oddNodes.length === 2) {
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = "rgba(255, 232, 117, 0.85)";
+          ctx.lineWidth = 2.5;
+          oddNodes.forEach((idx) => {
+            const [sx, sy] = lvl.nodes[idx];
+            ctx.beginPath();
+            ctx.arc(sx, sy, 22, 0, Math.PI * 2);
+            ctx.stroke();
+          });
+          ctx.restore();
+        }
+      }
     }
 
     /* ==========================================================================
@@ -579,6 +605,15 @@
       return u < v ? `${u}-${v}` : `${v}-${u}`;
     }
 
+    getUniqueEdgeCount() {
+      if (!this.currentLevel) return 0;
+      const keys = new Set();
+      this.currentLevel.edges.forEach(([u, v]) => {
+        if (u !== v) keys.add(this.getEdgeKey(u, v));
+      });
+      return keys.size;
+    }
+
     hasEdge(u, v) {
       return this.currentLevel.edges.some(
         ([n1, n2]) => (n1 === u && n2 === v) || (n1 === v && n2 === u),
@@ -618,7 +653,12 @@
     handleMove(pos) {
       this.dragPos = pos;
       const targetNode = this.findNearbyNode(pos, 28);
-      if (targetNode !== -1 && targetNode !== this.currentNode) {
+      if (
+        targetNode !== -1 &&
+        targetNode !== this.currentNode &&
+        this.hasEdge(this.currentNode, targetNode) &&
+        !this.visitedEdges.has(this.getEdgeKey(this.currentNode, targetNode))
+      ) {
         this.tryConnect(this.currentNode, targetNode);
       }
       this.draw();
@@ -656,6 +696,9 @@
 
     undo() {
       if (this.moveHistory.length === 0) return;
+      clearTimeout(this.winTimer);
+      this.winTimer = null;
+      this.stageCleared = false;
       const lastMove = this.moveHistory.pop();
       this.visitedEdges.delete(lastMove.key);
       this.currentNode = lastMove.from;
@@ -666,6 +709,9 @@
     }
 
     resetStage() {
+      clearTimeout(this.winTimer);
+      this.winTimer = null;
+      this.stageCleared = false;
       this.visitedEdges.clear();
       this.moveHistory = [];
       this.currentNode = null;
@@ -731,14 +777,28 @@
     }
 
     checkWinCondition() {
-      if (this.visitedEdges.size === this.currentLevel.edges.length) {
+      if (this.stageCleared) return;
+      if (this.visitedEdges.size === this.getUniqueEdgeCount()) {
         // Complete!
-        setTimeout(() => this.onStageClear(), 200);
+        this.stageCleared = true;
+        this.isDragging = false;
+        clearTimeout(this.winTimer);
+        this.winTimer = setTimeout(() => {
+          this.winTimer = null;
+          this.onStageClear();
+        }, 200);
       }
     }
 
     onStageClear() {
+      this.stageCleared = true;
       this.sound.playVictory();
+      if (this.nextStageBtn) {
+        this.nextStageBtn.textContent =
+          this.currentLevelIndex + 1 < LEVELS.length
+            ? "NEXT STAGE ▶"
+            : "PLAY AGAIN ↻";
+      }
 
       // Unlock next stage
       if (this.currentLevelIndex >= this.unlockedLevelIndex) {
