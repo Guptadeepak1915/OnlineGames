@@ -30,7 +30,16 @@
   transform: translateY(-1px);
 }
 
-.game-shell-fullscreen::before { content: "⛶"; font-size: 18px; }
+.game-shell-fullscreen::before {
+  content: "\26F6";
+  font-size: 18px;
+}
+
+.game-shell-fullscreen.is-active::before {
+  content: "\2715";
+}
+
+.game-shell-players::before { content: "\1F465"; }
 
 html.game-immersive,
 html.game-immersive body {
@@ -54,17 +63,25 @@ html.game-immersive .site-wrap {
   flex-direction: column;
 }
 
-html.game-immersive body > .bg { position: fixed; inset: 0; }
+html.game-immersive body>.bg {
+  position: fixed;
+  inset: 0;
+}
+
 html.game-immersive .info,
 html.game-immersive .howto,
 html.game-immersive footer,
 html.game-immersive .ad-slot,
 html.game-immersive .game-info,
-html.game-immersive .site-footer { display: none !important; }
+html.game-immersive .site-footer {
+  display: none !important;
+}
 
 html.game-immersive header,
 html.game-immersive .site-header,
-html.game-immersive .topbar { flex: 0 0 auto; }
+html.game-immersive .topbar {
+  flex: 0 0 auto;
+}
 
 html.game-immersive .stage,
 html.game-immersive .game-stage-container,
@@ -98,11 +115,29 @@ html.game-immersive .phone-frame {
   margin: auto;
 }
 
-html.game-immersive:fullscreen { background: #100d24; }
-html.game-immersive:fullscreen body { background: #100d24; }
+html.game-immersive:fullscreen {
+  background: #100d24;
+}
+
+html.game-immersive:fullscreen body {
+  background: #100d24;
+}
 
 @media (max-width: 560px) {
-  .game-shell-button { min-height: 38px; padding: 8px 10px; font-size: 12px; }
-  .game-shell-fullscreen-label { display: none; }
-  html.game-immersive body { padding: max(env(safe-area-inset-top), 5px) max(env(safe-area-inset-right), 6px) max(env(safe-area-inset-bottom), 5px) max(env(safe-area-inset-left), 6px); }
+  .game-shell-button {
+    min-height: 38px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .game-shell-players { font-size: 0; }
+  .game-shell-players::before { font-size: 17px; }
+
+  .game-shell-fullscreen-label {
+    display: none;
+  }
+
+  html.game-immersive body {
+    padding: max(env(safe-area-inset-top), 5px) max(env(safe-area-inset-right), 6px) max(env(safe-area-inset-bottom), 5px) max(env(safe-area-inset-left), 6px);
+  }
 }

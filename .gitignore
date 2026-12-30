@@ -70,6 +70,13 @@ web_modules/
 .env.*
 !.env.example
 
+# Firebase Admin SDK credentials (never commit private service-account keys)
+serviceAccountKey.json
+firebase-adminsdk*.json
+*-firebase-adminsdk-*.json
+service-account*.json
+*service-account-key*.json
+
 # parcel-bundler cache (https://parceljs.org/)
 .cache
 .parcel-cache

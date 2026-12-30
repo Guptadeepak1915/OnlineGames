@@ -32,22 +32,40 @@
   padding-inline: clamp(14px, 3.2vw, 56px);
 }
 
+.home-dashboard {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--ink);
+}
+
+.home-dashboard::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: -18px;
+  background: linear-gradient(rgba(13, 10, 32, .62), rgba(13, 10, 32, .76)), url("../game-bg-workstation.jpg") center / cover no-repeat;
+  filter: blur(2px);
+  pointer-events: none;
+}
+
 .home-dashboard .cards {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 245px), 1fr));
 }
 
 @media (min-width: 1500px) {
-  .home-dashboard .cards { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .home-dashboard .cards {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 
 /* ---------- dashboard ---------- */
 .hero {
   margin-top: 8px;
   padding: clamp(24px, 5vw, 44px);
-  background: radial-gradient(ellipse at 85% 15%, rgba(61,242,224,.13), transparent 38%), linear-gradient(145deg, #211a4b, #171238 75%);
-  border: 1px solid rgba(178,166,255,.2);
+  background: radial-gradient(ellipse at 85% 15%, rgba(61, 242, 224, .13), transparent 38%), linear-gradient(145deg, #211a4b, #171238 75%);
+  border: 1px solid rgba(178, 166, 255, .2);
   border-radius: 26px;
-  box-shadow: 0 18px 60px rgba(0,0,0,.2)
+  box-shadow: 0 18px 60px rgba(0, 0, 0, .2)
 }
 
 .hero h1 {
@@ -55,7 +73,7 @@
   font-weight: 400;
   font-size: clamp(30px, 5vw, 48px);
   line-height: 1.1;
-  text-shadow: 0 5px 24px rgba(255,92,122,.24)
+  text-shadow: 0 5px 24px rgba(255, 92, 122, .24)
 }
 
 .hero p {
@@ -139,20 +157,20 @@
   display: flex;
   flex-direction: column;
   background: var(--panel);
-  border: 1px solid rgba(178,166,255,.17);
+  border: 1px solid rgba(178, 166, 255, .17);
   border-radius: 20px;
   overflow: hidden;
   text-decoration: none;
   color: inherit;
-  box-shadow: 0 10px 30px rgba(0,0,0,.12);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .12);
   transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease
 }
 
 .g-card:hover,
 .g-card:focus-visible {
   transform: translateY(-5px);
-  border-color: rgba(61,242,224,.7);
-  box-shadow: 0 18px 40px rgba(0,0,0,.24), 0 0 0 1px rgba(61,242,224,.12);
+  border-color: rgba(61, 242, 224, .7);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .24), 0 0 0 1px rgba(61, 242, 224, .12);
   outline: none
 }
 

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Players & Friends - GameHub</title>
+  <meta name="description" content="See who's online, add friends, and send game invites on GameHub.">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/friends.css">
+</head>
+<body class="friends-page">
+  <main class="friends-wrap">
+    <header class="friends-header">
+      <a class="logo" href="index.html">GAME<span>HUB</span></a>
+      <nav class="nav"><a href="index.html">Games</a><a href="blog/">Blog</a></nav>
+    </header>
+
+    <section class="friends-intro">
+      <div><span class="eyebrow">GAMEHUB COMMUNITY</span><h1>Players & Friends</h1><p>See who's around, add friends, and invite someone to a game.</p></div>
+      <div class="profile-card" id="profileCard"><span class="online-dot"></span><span id="myName">Connecting…</span><button class="text-button" id="renameBtn" type="button">Edit name</button></div>
+    </section>
+
+    <section class="social-notice" id="notice" role="status">Connecting to the GameHub network…</section>
+
+    <section class="friends-grid">
+      <article class="social-panel players-panel">
+        <div class="panel-heading"><div><span class="eyebrow">LIVE NOW</span><h2>Players online <span class="count-badge" id="onlineCount">0</span></h2></div><span class="live-indicator">Live</span></div>
+        <p class="panel-copy">Add someone as a friend or invite them to play.</p>
+        <label class="game-select-label" for="gameSelect">Invite to</label><select class="social-select" id="gameSelect" aria-label="Choose a game"></select>
+        <div class="player-list" id="playersList"><p class="empty-state">Waiting for players…</p></div>
+      </article>
+
+      <div class="social-column">
+        <article class="social-panel">
+          <div class="panel-heading"><div><span class="eyebrow">YOUR CIRCLE</span><h2>Friends <span class="count-badge" id="friendCount">0</span></h2></div></div>
+          <div class="player-list compact-list" id="friendsList"><p class="empty-state">Your friends will show here.</p></div>
+        </article>
+        <article class="social-panel">
+          <div class="panel-heading"><div><span class="eyebrow">NEW CONNECTIONS</span><h2>Friend requests <span class="count-badge" id="requestCount">0</span></h2></div></div>
+          <div class="player-list compact-list" id="requestsList"><p class="empty-state">No pending requests.</p></div>
+        </article>
+        <article class="social-panel">
+          <div class="panel-heading"><div><span class="eyebrow">LET'S PLAY</span><h2>Game invites <span class="count-badge" id="inviteCount">0</span></h2></div></div>
+          <div class="player-list compact-list" id="invitesList"><p class="empty-state">No new invites.</p></div>
+        </article>
+      </div>
+    </section>
+    <p class="privacy-note">You appear online while this site is open. Your display name is visible to signed-in GameHub players.</p>
+  </main>
+
+  <dialog class="name-dialog" id="nameDialog">
+    <form method="dialog" id="nameForm">
+      <span class="eyebrow">YOUR PLAYER NAME</span><h2>What should friends call you?</h2>
+      <label for="nameInput">Display name</label><input id="nameInput" name="displayName" minlength="2" maxlength="24" autocomplete="nickname" required>
+      <p class="dialog-error" id="nameError"></p>
+      <div class="dialog-actions"><button class="social-button secondary" value="cancel">Cancel</button><button class="social-button" id="saveNameBtn" value="save">Save name</button></div>
+    </form>
+  </dialog>
+
+  <script src="assets/js/games-data.js"></script>
+  <script type="module" src="assets/js/social-presence.js"></script>
+  <script type="module" src="assets/js/friends.js"></script>
+</body>
+</html>

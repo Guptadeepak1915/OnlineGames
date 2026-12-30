@@ -39,6 +39,13 @@
     target.appendChild(actions);
   }
 
+  const playersLink = document.createElement("a");
+  playersLink.className = "game-shell-button game-shell-players";
+  playersLink.href = "../friends.html";
+  playersLink.textContent = "Players";
+  playersLink.setAttribute("aria-label", "Players and friends online");
+  actions.appendChild(playersLink);
+
   const toggle = document.createElement("button");
   toggle.type = "button";
   toggle.className = "game-shell-button game-shell-fullscreen";
@@ -48,9 +55,13 @@
   toggle.title = "Enter fullscreen";
   actions.appendChild(toggle);
 
+  const mobileQuery = window.matchMedia("(max-width: 800px), (pointer: coarse)");
+  let mobileImmersive = mobileQuery.matches;
+
   function sync() {
-    const active = !!document.fullscreenElement;
+    const active = !!document.fullscreenElement || mobileImmersive;
     root.classList.toggle("game-immersive", active);
+    toggle.classList.toggle("is-active", active);
     toggle.setAttribute(
       "aria-label",
       active ? "Exit fullscreen" : "Enter fullscreen",
@@ -62,6 +73,11 @@
   }
 
   toggle.addEventListener("click", async () => {
+    if (mobileQuery.matches) {
+      mobileImmersive = !mobileImmersive;
+      sync();
+      return;
+    }
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
       else
@@ -69,13 +85,20 @@
           navigationUI: "hide",
         });
     } catch (error) {
-      toggle.title = "Fullscreen is not available in this browser";
+      mobileImmersive = true;
+      sync();
     }
+  });
+  mobileQuery.addEventListener("change", (event) => {
+    mobileImmersive = event.matches;
+    sync();
   });
   document.addEventListener("fullscreenchange", sync);
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !document.fullscreenElement)
-      root.classList.remove("game-immersive");
+    if (event.key === "Escape" && !document.fullscreenElement) {
+      mobileImmersive = false;
+      sync();
+    }
   });
   sync();
 })();
