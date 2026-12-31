@@ -163,6 +163,15 @@ function endGame() {
     showMenu();
   }
 }
+window.__gameHubForceStop = () => {
+  if (G.state !== "play") return;
+  if (G.mode === "cpu") finish(false);
+  else {
+    G.state = "over";
+    window.GameHubMatch?.submit(G.p2.X + G.p2.O, "wins", true, false);
+    showMenu();
+  }
+};
 
 /* ---------- Keyboard column selection ---------- */
 function moveSel(d) {

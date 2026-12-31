@@ -1018,4 +1018,14 @@ const confetti = createConfetti($("confetti"));
   bindUi();
   showScreen("start");
   renderStart();
+  window.__gameHubForceStop = () => {
+    if (game.screen !== "game" || game.won) return;
+    const seconds = Math.max(1, Math.round(elapsedMs() / 1000));
+    stopTimer();
+    game.screen = "start";
+    game.paused = false;
+    showScreen("start");
+    renderStart();
+    window.GameHubMatch?.submit(seconds, "seconds", false);
+  };
 })();

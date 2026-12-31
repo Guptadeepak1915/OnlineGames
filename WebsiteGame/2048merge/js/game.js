@@ -358,6 +358,7 @@
     store.del(STATE_KEY);
     showOverlay("over");
   }
+  window.__gameHubForceStop = gameOver;
 
   /* ---------- Overlay ---------- */
   function showOverlay(mode) {

@@ -239,6 +239,10 @@ function finishRun() {
   window.GameHubMatch?.submit(G.score, "points");
   G.newBest = saveBest(G.score);
 }
+window.__gameHubForceStop = () => {
+  finishRun();
+  showOver();
+};
 
 function leaveRun() {
   stopTimer();

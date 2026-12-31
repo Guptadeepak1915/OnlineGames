@@ -697,11 +697,12 @@
   }
 
   window.FruitSliceGame = FruitSliceGame;
+  window.__gameHubForceStop = () => window.fruitSliceGame?.gameOver();
 
   // Initialize on DOM Ready
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => new FruitSliceGame());
+      document.addEventListener("DOMContentLoaded", () => { window.fruitSliceGame = new FruitSliceGame(); });
   } else {
-    new FruitSliceGame();
+    window.fruitSliceGame = new FruitSliceGame();
   }
 })();

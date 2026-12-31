@@ -825,6 +825,19 @@
       this.showModal(this.winModal);
     }
 
+    stopForMatch() {
+      if (this.stageCleared) return;
+      this.stageCleared = true;
+      this.elapsedSeconds = Math.max(1, Math.floor((Date.now() - this.startTime) / 1000));
+      this.winModal.querySelector(".gold-title").textContent = "MATCH ENDED";
+      this.winTime.textContent = `${Math.floor(this.elapsedSeconds / 60)}:${String(this.elapsedSeconds % 60).padStart(2, "0")}`;
+      this.winSolvedCount.textContent = "Opponent finished first";
+      this.nextStageBtn.disabled = true;
+      this.replayStageBtn.disabled = true;
+      this.showModal(this.winModal);
+      window.GameHubMatch?.submit(this.elapsedSeconds, "seconds", false);
+    }
+
     async shareScore() {
       const level = this.currentLevel;
       const score = `I solved Level ${level.level || 1} • Stage ${level.stageInLevel || level.id}: ${level.name} (Total: ${level.id}/${LEVELS.length}) in ${this.winTime.textContent} on One Line Puzzle!`;
@@ -981,8 +994,12 @@
 
   // Initialize on DOM Ready
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => new WoodOneLineGame());
+      document.addEventListener("DOMContentLoaded", () => {
+        window.oneLineGame = new WoodOneLineGame();
+        window.__gameHubForceStop = () => window.oneLineGame.stopForMatch();
+      });
   } else {
-    new WoodOneLineGame();
+    window.oneLineGame = new WoodOneLineGame();
+    window.__gameHubForceStop = () => window.oneLineGame.stopForMatch();
   }
 })();

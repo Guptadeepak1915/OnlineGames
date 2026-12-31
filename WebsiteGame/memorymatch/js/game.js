@@ -166,3 +166,4 @@ function gameOver() {
   refreshStats();
   showOver(newBest);
 }
+window.__gameHubForceStop = gameOver;

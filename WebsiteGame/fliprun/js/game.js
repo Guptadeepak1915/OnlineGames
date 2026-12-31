@@ -95,6 +95,7 @@ function die() {
   refreshStats(); // ui.js
   setTimeout(() => showGameOver(s, newBest), 550);
 }
+window.__gameHubForceStop = die;
 
 /* =====================================================
    UPDATE: runs every frame (about 60 times per second)

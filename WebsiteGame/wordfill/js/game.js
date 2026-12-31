@@ -306,3 +306,4 @@ function finish(lost) {
 function endGame() {
   finish(false);
 }
+window.__gameHubForceStop = () => finish(false);

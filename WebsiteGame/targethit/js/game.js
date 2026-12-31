@@ -650,4 +650,5 @@
   window.addEventListener("DOMContentLoaded", () => {
     window.gameInstance = new Game();
   });
+  window.__gameHubForceStop = () => window.gameInstance?.triggerGameOver();
 })();

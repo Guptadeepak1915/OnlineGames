@@ -6,6 +6,9 @@ import {
   ref,
   onValue,
   runTransaction,
+  onDisconnect,
+  set,
+  serverTimestamp,
 } from "../../assets/js/firebase-client.js";
 
 const params = new URLSearchParams(location.search);
@@ -26,6 +29,11 @@ if (!matchId) {
     }
 
     const roomRef = ref(db, `matches/${matchId}`);
+    const presenceRef = ref(db, `matches/${matchId}/presence/${myMark}`);
+    onDisconnect(presenceRef)
+      .set({ online: false, joinedAt: serverTimestamp(), leftAt: serverTimestamp() })
+      .then(() => set(presenceRef, { online: true, joinedAt: serverTimestamp() }))
+      .catch((error) => { document.getElementById("status").textContent = error.message || "Could not register your match connection."; });
     onValue(roomRef, (snapshot) => {
       const room = snapshot.val();
       if (!room || room.game !== "tictactoe") {
@@ -38,12 +46,20 @@ if (!matchId) {
       G.board = Array.isArray(room.board) ? room.board : Object.values(room.board || {});
       while (G.board.length < 9) G.board.push("");
       G.turn = room.turn === "O" ? "O" : "X";
-      G.over = room.status === "finished";
+      const otherMark = myMark === "X" ? "O" : "X";
+      const otherPresence = room.presence?.[otherMark];
+      const otherLeft = otherPresence?.joinedAt && otherPresence.online === false && room.status !== "finished";
+      G.over = room.status === "finished" || !!otherLeft;
       G.busy = false;
       G.winLine = winningLine(G.board);
       hideOverlays();
       updateAll();
-      if (G.over) {
+      if (otherLeft) {
+        const winnerName = room.playerNames?.[myMark] || "You";
+        const secondName = room.playerNames?.[otherMark] || "Your friend";
+        setStatus(`${winnerName} wins — 1st. ${secondName} left — 2nd.`);
+        hideNext();
+      } else if (G.over) {
         const winner = room.winner;
         if (winner === "D") setStatus("Draw! Both players tied for 1st.");
         else {

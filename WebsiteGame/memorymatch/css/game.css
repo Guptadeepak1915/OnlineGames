@@ -35,6 +35,7 @@
   display: grid;
   grid-template-columns: repeat(var(--cols), 1fr);
   gap: 8px;
+  width: min(100%, calc(var(--cols) * 96px));
   max-width: calc(var(--cols)*96px);
   margin: 8px auto 4px;
   perspective: 800px

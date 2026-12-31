@@ -37,6 +37,7 @@ html.game-immersive .stage {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
+  width: min(100%, 360px);
   max-width: 360px;
   margin: 8px auto 0
 }

@@ -647,4 +647,5 @@
   updateHud();
   updatePauseButton();
   refreshBestLabels();
+  window.__gameHubForceStop = endGame;
 })();

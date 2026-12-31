@@ -302,6 +302,7 @@
             : "Plan your path early and keep away from the walls.";
     show("snOver");
   }
+  window.__gameHubForceStop = () => finish("over");
 
   function start() {
     reset();
