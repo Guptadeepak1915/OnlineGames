@@ -596,6 +596,7 @@ function nextLevel() {
 
 function gameOver() {
   G.state = "over";
+  window.GameHubMatch?.submit(G.score, "points");
   const newBest = saveResult(G.score);
   refreshStats();
   showOver(newBest);

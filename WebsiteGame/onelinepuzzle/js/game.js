@@ -815,6 +815,7 @@
         1,
         Math.floor((Date.now() - this.startTime) / 1000),
       );
+      window.GameHubMatch?.submit(this.elapsedSeconds, "seconds", false);
       const mins = Math.floor(this.elapsedSeconds / 60);
       const secs = this.elapsedSeconds % 60;
       this.winTime.textContent = `${mins}:${secs < 10 ? "0" : ""}${secs}`;

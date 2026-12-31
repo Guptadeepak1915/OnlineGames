@@ -148,6 +148,7 @@ function endRound(w) {
 function finish(lost) {
   if (G.state !== "play") return;
   G.state = "over";
+  window.GameHubMatch?.submit(G.score, "points");
   const newBest = saveResult(G.score);
   refreshStats();
   showOver(newBest, lost);

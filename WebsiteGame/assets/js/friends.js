@@ -107,7 +107,8 @@ async function acceptRequest(fromUid) {
 async function sendInvite(uid) {
   const game = selectedGame();
   const inviteRef = push(ref(db, `invites/${uid}`));
-  if (game.folder.replaceAll("/", "") === "tictactoe") {
+  const gameId = game.folder.replaceAll("/", "");
+  if (gameId === "tictactoe") {
     await set(ref(db, `matches/${inviteRef.key}`), {
       game: "tictactoe",
       status: "waiting",
@@ -115,6 +116,17 @@ async function sendInvite(uid) {
       board: Array(9).fill(""),
       turn: "X",
       winner: "",
+      createdAt: serverTimestamp(),
+    });
+  } else {
+    await set(ref(db, `scoreMatches/${inviteRef.key}`), {
+      game: gameId,
+      status: "waiting",
+      players: {
+        X: { uid: state.uid, name: state.profiles[state.uid]?.displayName || "Player 1" },
+        O: { uid, name: state.profiles[uid]?.displayName || "Player 2" },
+      },
+      results: {},
       createdAt: serverTimestamp(),
     });
   }
@@ -125,13 +137,12 @@ async function sendInvite(uid) {
     status: "pending",
     createdAt: serverTimestamp(),
   });
-  if (game.folder.replaceAll("/", "") === "tictactoe") {
-    onValue(inviteRef, (snap) => {
-      if (snap.val()?.status === "accepted") {
-        location.href = `../tictactoe/?invite=${encodeURIComponent(inviteRef.key)}&from=${encodeURIComponent(state.uid)}&to=${encodeURIComponent(uid)}`;
-      }
-    });
-  }
+  onValue(inviteRef, (snap) => {
+    if (snap.val()?.status === "accepted") {
+      const route = gameId === "tictactoe" ? "invite" : "match";
+      location.href = `${game.folder}?${route}=${encodeURIComponent(inviteRef.key)}&from=${encodeURIComponent(state.uid)}&to=${encodeURIComponent(uid)}`;
+    }
+  });
   tell(`Game invite sent to ${state.profiles[uid]?.displayName || "player"}.`);
 }
 
@@ -141,11 +152,12 @@ async function acceptInvite(id, invite) {
   if (invite.game === "tictactoe") {
     await update(ref(db, `matches/${id}`), { status: "playing" });
     await update(ref(db, `invites/${state.uid}/${id}`), { status: "accepted" });
-    location.href = `../${game.folder}?invite=${encodeURIComponent(id)}&from=${encodeURIComponent(invite.fromUid)}&to=${encodeURIComponent(state.uid)}`;
+    location.href = `${game.folder}?invite=${encodeURIComponent(id)}&from=${encodeURIComponent(invite.fromUid)}&to=${encodeURIComponent(state.uid)}`;
     return;
   }
+  await update(ref(db, `scoreMatches/${id}`), { status: "playing" });
   await update(ref(db, `invites/${state.uid}/${id}`), { status: "accepted" });
-  location.href = `../${game.folder}?invite=${encodeURIComponent(id)}`;
+  location.href = `${game.folder}?match=${encodeURIComponent(id)}&from=${encodeURIComponent(invite.fromUid)}&to=${encodeURIComponent(state.uid)}`;
 }
 
 function render() {

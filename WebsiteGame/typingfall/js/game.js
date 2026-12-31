@@ -441,6 +441,7 @@
   function endGame() {
     if (!running && !over.classList.contains("hidden")) return;
     running = false;
+    window.GameHubMatch?.submit(score, "points");
     paused = false;
     cancelAnimationFrame(raf);
     clearTimeout(focusTimer);

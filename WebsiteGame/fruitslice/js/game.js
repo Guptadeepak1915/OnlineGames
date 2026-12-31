@@ -494,6 +494,7 @@
 
     gameOver() {
       this.isPlaying = false;
+      window.GameHubMatch?.submit(this.score, "points");
       this.sound.playGameOver();
 
       const isNewBest = this.score > this.bestScore;

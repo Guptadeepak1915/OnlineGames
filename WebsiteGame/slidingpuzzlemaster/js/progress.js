@@ -9,6 +9,7 @@ function onWin() {
   const time = Math.max(1, Math.round(elapsedMs())),
     moves = game.history.length,
     badges = [];
+  window.GameHubMatch?.submit(time, "seconds", false);
 
   stats.solved++;
   stats.streak++;

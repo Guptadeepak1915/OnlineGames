@@ -236,6 +236,7 @@ function finishPuzzle() {
 function finishRun() {
   stopTimer();
   G.state = "over";
+  window.GameHubMatch?.submit(G.score, "points");
   G.newBest = saveBest(G.score);
 }
 

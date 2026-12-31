@@ -57,6 +57,23 @@
         ".write": "auth != null && ((!data.exists() && auth.uid === newData.child('players').child('X').val()) || (auth.uid === data.child('players').child('O').val() && data.child('status').val() === 'waiting' && newData.child('status').val() === 'playing') || (data.child('status').val() === 'playing' && auth.uid === data.child('players').child(data.child('turn').val()).val()))",
         ".validate": "newData.hasChildren(['game', 'status', 'players', 'board', 'turn', 'winner']) && newData.child('game').val() === 'tictactoe' && newData.child('players').hasChildren(['X', 'O']) && newData.child('board').hasChildren(['0', '1', '2', '3', '4', '5', '6', '7', '8']) && (newData.child('turn').val() === 'X' || newData.child('turn').val() === 'O')"
       }
+    },
+    "scoreMatches": {
+      "$matchId": {
+        ".read": "auth != null && (auth.uid === data.child('players').child('X').child('uid').val() || auth.uid === data.child('players').child('O').child('uid').val())",
+        ".write": "auth != null && !data.exists() && auth.uid === newData.child('players').child('X').child('uid').val()",
+        ".validate": "newData.hasChildren(['game', 'status', 'players']) && newData.child('game').isString() && (newData.child('status').val() === 'waiting' || newData.child('status').val() === 'playing') && newData.child('players').hasChildren(['X', 'O']) && newData.child('players').child('X').hasChildren(['uid', 'name']) && newData.child('players').child('O').hasChildren(['uid', 'name'])",
+        "status": {
+          ".write": "auth != null && auth.uid === root.child('scoreMatches').child($matchId).child('players').child('O').child('uid').val() && data.val() === 'waiting' && newData.val() === 'playing'",
+          ".validate": "newData.isString() && (newData.val() === 'waiting' || newData.val() === 'playing')"
+        },
+        "results": {
+          "$mark": {
+            ".write": "auth != null && ($mark === 'X' || $mark === 'O') && auth.uid === root.child('scoreMatches').child($matchId).child('players').child($mark).child('uid').val() && !data.exists()",
+            ".validate": "newData.hasChildren(['value', 'label', 'higherIsBetter', 'submittedAt']) && newData.child('value').isNumber() && newData.child('label').isString() && newData.child('higherIsBetter').isBoolean()"
+          }
+        }
+      }
     }
   }
 }

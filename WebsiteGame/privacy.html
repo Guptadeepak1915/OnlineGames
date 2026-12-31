@@ -30,12 +30,12 @@
       <p>You can play the games without registering or sharing personal contact details. The optional Players and Friends feature creates an anonymous Firebase account in your browser so you can appear online and connect with other players.</p>
 
       <h2>Online Players and Friends</h2>
-      <p>If you use the social feature, GameHub's Firebase Realtime Database stores your anonymous account ID, chosen display name, online presence, friend relationships, and game invitations. Other signed-in GameHub players can see your display name and whether you are online. The feature does not ask for an email address, phone number, or password. Anonymous IDs are tied to the browser installation and may be lost if site data is cleared or you change devices. You can stop appearing online by closing GameHub; pending friend and invite records remain until they are accepted, declined, or removed.</p>
+      <p>If you use the social feature, GameHub's Firebase Realtime Database stores your anonymous account ID, chosen display name, online presence, friend relationships, game invitations, and scores submitted to online matches. Match players can see each other's display names, submitted results, and the winner. The feature does not ask for an email address, phone number, or password. Anonymous IDs are tied to the browser installation and may be lost if site data is cleared or you change devices. You can stop appearing online by closing GameHub; pending friend and invite records remain until they are accepted, declined, or removed.</p>
 
       <h2>2. Data Saved Locally on Your Device (Browser LocalStorage)</h2>
       <p>Our games save your high scores, personal best records, level unlocks, and gameplay preferences (such as audio mute status and dark mode settings) directly on your device via standard browser <code>localStorage</code>.</p>
       <ul>
-        <li>This data stays strictly on your browser and is never uploaded, transferred, or stored on our external web servers.</li>
+        <li>Local records stay in your browser. A score is shared with Firebase only when you submit it in an online friend match.</li>
         <li>You retain complete control: clearing your web browser's cache or website data immediately removes all saved scores and settings.</li>
       </ul>
 

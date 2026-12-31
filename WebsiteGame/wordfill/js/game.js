@@ -298,6 +298,7 @@ function finish(lost) {
   if (G.state !== "play") return;
   G.state = "over";
   G.lost = !!lost;
+  window.GameHubMatch?.submit(G.score, "points");
   const newBest = saveResult(G.score);
   refreshStats();
   showOver(newBest);

@@ -353,6 +353,7 @@
 
   function gameOver() {
     over = true;
+    window.GameHubMatch?.submit(score, "points");
     finishRun();
     store.del(STATE_KEY);
     showOverlay("over");

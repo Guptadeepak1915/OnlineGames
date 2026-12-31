@@ -53,6 +53,7 @@ function afterPlace(res) {
 /* ---------- End of a run ---------- */
 function finishRun() {
   if (G.state !== "over") return;
+  window.GameHubMatch?.submit(G.score, "points");
   const newBest = G.score > G.bestAtStart && G.score > 0;
   countPlay();
   saveBest(G.score);

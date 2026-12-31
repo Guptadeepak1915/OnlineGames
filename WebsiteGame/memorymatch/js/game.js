@@ -161,6 +161,7 @@ function levelClear() {
 
 function gameOver() {
   S.state = "over";
+  window.GameHubMatch?.submit(S.score, "points");
   const newBest = saveResult(S.score);
   refreshStats();
   showOver(newBest);

@@ -280,6 +280,7 @@
     plays++;
     store.set(PLAYS_KEY, plays);
     const newBest = score > bestAtStart;
+    window.GameHubMatch?.submit(score, "points");
     if (score > best) {
       best = score;
       store.set(BEST_KEY, best);

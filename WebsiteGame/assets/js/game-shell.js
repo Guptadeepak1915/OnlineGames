@@ -101,4 +101,8 @@
     }
   });
   sync();
+
+  if (new URLSearchParams(location.search).has("match")) {
+    import("./score-match.js");
+  }
 })();

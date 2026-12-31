@@ -90,6 +90,7 @@ function die() {
   );
 
   const s = score();
+  window.GameHubMatch?.submit(s, "points");
   const newBest = saveResult(s); // storage.js
   refreshStats(); // ui.js
   setTimeout(() => showGameOver(s, newBest), 550);

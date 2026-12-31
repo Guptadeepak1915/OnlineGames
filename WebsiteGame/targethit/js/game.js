@@ -462,6 +462,7 @@
 
     triggerGameOver() {
       this.gameState = "GAME_OVER";
+      window.GameHubMatch?.submit(this.score, "points");
       const isNewBest = this.saveHighScores();
 
       setTimeout(() => {
