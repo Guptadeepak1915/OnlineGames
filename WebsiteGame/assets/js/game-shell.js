@@ -1,5 +1,49 @@
 (function () {
   const root = document.documentElement;
+  const replayGame = sessionStorage.getItem("gameHubReplayGame");
+  if (replayGame) {
+    sessionStorage.removeItem("gameHubReplayGame");
+    let replaySettings = {};
+    try { replaySettings = JSON.parse(sessionStorage.getItem("gameHubReplaySettings") || "{}"); } catch (_) {}
+    sessionStorage.removeItem("gameHubReplaySettings");
+    const parts = location.pathname.split("/").filter(Boolean);
+    const pathGame = parts.at(-1) === "index.html" ? parts.at(-2) : parts.at(-1);
+    if (pathGame === replayGame) {
+      const choose = (selector, key, value) => {
+        const controls = [...document.querySelectorAll(selector)];
+        const selected = controls.find((control) => control.dataset[key] === String(value));
+        selected?.click();
+        controls.forEach((control) => { control.disabled = true; });
+      };
+      const replayActions = {
+        "2048merge": () => document.getElementById("g2Again")?.click(),
+        fliprun: () => document.getElementById("playBtn")?.click(),
+        memorymatch: () => document.getElementById("playBtn")?.click(),
+        numfill: () => document.getElementById("playBtn")?.click(),
+        bricksbreakerquest: () => document.getElementById("playBtn")?.click(),
+        wordfill: () => document.getElementById("playBtn")?.click(),
+        snakerush: () => document.getElementById("snPlay")?.click(),
+        fourinarow: () => choose("#menu [data-diff]", "diff", replaySettings.difficulty || "easy"),
+        sudoku: () => {
+          choose("#diffOpts [data-diff]", "diff", replaySettings.difficulty || "easy");
+          document.getElementById("btnPractice")?.click();
+        },
+        slidingpuzzlemaster: () => {
+          choose(".level[data-size]", "size", replaySettings.boardSize || 4);
+          document.getElementById("btnPlay")?.click();
+        },
+        woodennumberpuzzle: () => {
+          choose(".level[data-size]", "size", replaySettings.boardSize || 4);
+          document.getElementById("btnPlay")?.click();
+        },
+        woodblock: () => document.getElementById("btnPlay")?.click(),
+        fruitslice: () => document.getElementById("playBtn")?.click(),
+        targethit: () => document.getElementById("playBtn")?.click(),
+        typingfall: () => document.getElementById("playBtn")?.click(),
+      };
+      replayActions[replayGame]?.();
+    }
+  }
   const header = document.querySelector("header, .site-header, .topbar");
   if (!header) return;
 

@@ -54,12 +54,18 @@
     "matches": {
       "$matchId": {
         ".read": "auth != null && (auth.uid === data.child('players').child('X').val() || auth.uid === data.child('players').child('O').val())",
-        ".write": "auth != null && ((!data.exists() && auth.uid === newData.child('players').child('X').val()) || (auth.uid === data.child('players').child('O').val() && data.child('status').val() === 'waiting' && newData.child('status').val() === 'playing') || (data.child('status').val() === 'playing' && auth.uid === data.child('players').child(data.child('turn').val()).val()))",
+        ".write": "auth != null && ((!data.exists() && auth.uid === newData.child('players').child('X').val()) || (auth.uid === data.child('players').child('O').val() && data.child('status').val() === 'waiting' && newData.child('status').val() === 'playing') || (data.child('status').val() === 'playing' && auth.uid === data.child('players').child(data.child('turn').val()).val()) || (data.child('status').val() === 'finished' && auth.uid === data.child('players').child('X').val() && data.child('rematchReady').child('X').val() === true && data.child('rematchReady').child('O').val() === true && newData.child('status').val() === 'playing' && newData.child('winner').val() === '' && newData.child('players').child('X').val() === data.child('players').child('X').val() && newData.child('players').child('O').val() === data.child('players').child('O').val() && newData.child('rematchReady').child('X').val() === false && newData.child('rematchReady').child('O').val() === false && newData.child('board').child('0').val() === '' && newData.child('board').child('1').val() === '' && newData.child('board').child('2').val() === '' && newData.child('board').child('3').val() === '' && newData.child('board').child('4').val() === '' && newData.child('board').child('5').val() === '' && newData.child('board').child('6').val() === '' && newData.child('board').child('7').val() === '' && newData.child('board').child('8').val() === ''))",
         ".validate": "newData.hasChildren(['game', 'status', 'players', 'board', 'turn', 'winner']) && newData.child('game').val() === 'tictactoe' && newData.child('players').hasChildren(['X', 'O']) && newData.child('board').hasChildren(['0', '1', '2', '3', '4', '5', '6', '7', '8']) && (newData.child('turn').val() === 'X' || newData.child('turn').val() === 'O')",
         "presence": {
           "$mark": {
             ".write": "auth != null && ($mark === 'X' || $mark === 'O') && auth.uid === root.child('matches').child($matchId).child('players').child($mark).val()",
             ".validate": "!newData.exists() || newData.hasChildren(['online', 'joinedAt'])"
+          }
+        },
+        "rematchReady": {
+          "$mark": {
+            ".write": "auth != null && ($mark === 'X' || $mark === 'O') && auth.uid === root.child('matches').child($matchId).child('players').child($mark).val() && data.val() !== true && newData.val() === true",
+            ".validate": "newData.isBoolean()"
           }
         }
       }

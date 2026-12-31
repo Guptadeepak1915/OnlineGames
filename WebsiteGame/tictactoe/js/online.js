@@ -29,6 +29,7 @@ if (!matchId) {
     }
 
     const roomRef = ref(db, `matches/${matchId}`);
+    const rematchReadyRef = ref(db, `matches/${matchId}/rematchReady/${myMark}`);
     const presenceRef = ref(db, `matches/${matchId}/presence/${myMark}`);
     onDisconnect(presenceRef)
       .set({ online: false, joinedAt: serverTimestamp(), leftAt: serverTimestamp() })
@@ -47,11 +48,27 @@ if (!matchId) {
       while (G.board.length < 9) G.board.push("");
       G.turn = room.turn === "O" ? "O" : "X";
       const otherMark = myMark === "X" ? "O" : "X";
+      if (myMark === "X" && room.status === "finished" && room.rematchReady?.X && room.rematchReady?.O) {
+        runTransaction(roomRef, (current) => {
+          if (!current || current.status !== "finished" || !current.rematchReady?.X || !current.rematchReady?.O) return;
+          return {
+            ...current,
+            board: Array(9).fill(""),
+            turn: "X",
+            winner: "",
+            status: "playing",
+            rematchReady: { X: false, O: false },
+          };
+        }, { applyLocally: false }).catch((error) => {
+          document.getElementById("status").textContent = error.message || "Could not start the rematch.";
+        });
+      }
       const otherPresence = room.presence?.[otherMark];
       const otherLeft = otherPresence?.joinedAt && otherPresence.online === false && room.status !== "finished";
       G.over = room.status === "finished" || !!otherLeft;
       G.busy = false;
       G.winLine = winningLine(G.board);
+      if (room.status === "playing") document.querySelector(".ttt-match-result-shade")?.remove();
       hideOverlays();
       updateAll();
       if (otherLeft) {
@@ -59,12 +76,12 @@ if (!matchId) {
         const secondName = room.playerNames?.[otherMark] || "Your friend";
         setStatus(`${winnerName} wins — 1st. ${secondName} left — 2nd.`);
         hideNext();
-        showOnlineMatchEnd(`${winnerName} wins!`, [`1st · ${winnerName}`, `2nd · ${secondName} left the match`]);
+        showOnlineMatchEnd(`${winnerName} wins!`, [`1st · ${winnerName}`, `2nd · ${secondName} left the match`], () => { location.href = "../friends.html?game=tictactoe"; });
       } else if (G.over) {
         const winner = room.winner;
         if (winner === "D") {
           setStatus("Draw! Both players tied for 1st.");
-          showOnlineMatchEnd("It's a tie!", ["Both players · 1st"]);
+          showOnlineMatchEnd("It's a tie!", ["Both players · 1st"], requestRematch);
         }
         else {
           const winnerName = room.playerNames?.[winner] || (winner === myMark ? "You" : "Your friend");
@@ -75,7 +92,7 @@ if (!matchId) {
         if (winner !== "D") {
           const winningName = room.playerNames?.[winner] || (winner === myMark ? "You" : "Your friend");
           const secondName = room.playerNames?.[winner === "X" ? "O" : "X"] || "Your friend";
-          showOnlineMatchEnd(`${winningName} wins!`, [`1st · ${winningName}`, `2nd · ${secondName}`]);
+          showOnlineMatchEnd(`${winningName} wins!`, [`1st · ${winningName}`, `2nd · ${secondName}`], requestRematch);
         }
       }
     }, (error) => {
@@ -109,10 +126,22 @@ if (!matchId) {
         updateAll();
       }
     };
+
+    async function requestRematch(button) {
+      button.disabled = true;
+      button.textContent = "Waiting for your friend…";
+      try {
+        await set(rematchReadyRef, true);
+      } catch (error) {
+        button.disabled = false;
+        button.textContent = "Play Again";
+        document.getElementById("status").textContent = error.message || "Could not request a rematch.";
+      }
+    }
   });
 }
 
-function showOnlineMatchEnd(title, lines) {
+function showOnlineMatchEnd(title, lines, onAgain) {
   if (document.querySelector(".ttt-match-result-shade")) return;
   const style = document.createElement("style");
   style.textContent = ".ttt-match-result-shade{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;background:#080511bb;backdrop-filter:blur(5px)}.ttt-match-result-card{width:min(420px,100%);padding:24px;border:1px solid #7664d8;border-radius:22px;background:#171132;color:#f5f2ff;box-shadow:0 22px 70px #000b;text-align:center;font:600 17px/1.5 system-ui,sans-serif}.ttt-match-result-card h2{margin:0 0 12px;color:#ffd23f;font-size:clamp(25px,7vw,36px)}.ttt-match-result-card button{margin-top:18px;padding:12px 24px;border:0;border-radius:12px;background:#3df2e0;color:#111;font:800 16px system-ui,sans-serif;cursor:pointer}";
@@ -124,6 +153,15 @@ function showOnlineMatchEnd(title, lines) {
   const heading = document.createElement("h2");
   heading.textContent = title;
   card.appendChild(heading);
+  const close = document.createElement("button");
+  close.type = "button";
+  close.setAttribute("aria-label", "Close winner popup");
+  close.textContent = "×";
+  close.style.cssText = "position:absolute;top:8px;right:10px;width:38px;height:38px;border:0;border-radius:50%;background:#ffffff12;color:#fff;font:28px/1 system-ui,sans-serif;cursor:pointer";
+  close.style.marginTop = "0";
+  card.style.position = "relative";
+  close.addEventListener("click", () => shade.remove());
+  card.appendChild(close);
   lines.forEach((line) => {
     const row = document.createElement("div");
     row.textContent = line;
@@ -132,7 +170,7 @@ function showOnlineMatchEnd(title, lines) {
   const again = document.createElement("button");
   again.type = "button";
   again.textContent = "Play Again";
-  again.addEventListener("click", () => { location.href = "../friends.html?game=tictactoe"; });
+  again.addEventListener("click", () => onAgain?.(again));
   card.appendChild(again);
   shade.appendChild(card);
   document.body.appendChild(shade);

@@ -28,7 +28,7 @@ if (matchId) {
   panel.textContent = "Connecting to your live score match…";
   document.body.appendChild(panel);
   const style = document.createElement("style");
-  style.textContent = `.gamehub-match-panel{position:fixed;z-index:99999;right:12px;bottom:12px;width:min(350px,calc(100vw - 24px));padding:14px 16px;border:1px solid #6659a5;border-radius:16px;background:#171132;color:#f5f2ff;box-shadow:0 12px 36px #0008;font:700 14px/1.45 system-ui,sans-serif}.gamehub-match-panel strong{display:block;margin-bottom:4px;color:#3df2e0;font-size:16px}.gamehub-match-panel .match-scores{display:flex;gap:12px;margin-top:8px}.gamehub-match-panel .match-scores span{flex:1;padding:8px;border-radius:9px;background:#0e0a20;text-align:center}.gamehub-match-panel .match-result{margin-top:8px;color:#ffd23f;font-size:18px}.gamehub-match-panel .match-ranking{display:grid;gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid #3a2d7a}.gamehub-result-shade{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:20px;background:#080511bb;backdrop-filter:blur(5px)}.gamehub-result-card{width:min(440px,100%);padding:24px;border:1px solid #7664d8;border-radius:22px;background:#171132;color:#f5f2ff;box-shadow:0 22px 70px #000b;text-align:center;font:600 16px/1.5 system-ui,sans-serif}.gamehub-result-card h2{margin:0 0 14px;color:#ffd23f;font-size:clamp(24px,6vw,34px)}.gamehub-result-card .match-ranking{margin:14px 0;text-align:left}.gamehub-play-again{margin-top:16px;padding:12px 24px;border:0;border-radius:12px;background:#3df2e0;color:#111;font:800 16px system-ui,sans-serif;cursor:pointer}`;
+  style.textContent = `.gamehub-match-panel{position:fixed;z-index:99999;right:12px;bottom:12px;width:min(350px,calc(100vw - 24px));padding:14px 16px;border:1px solid #6659a5;border-radius:16px;background:#171132;color:#f5f2ff;box-shadow:0 12px 36px #0008;font:700 14px/1.45 system-ui,sans-serif}.gamehub-match-panel strong{display:block;margin-bottom:4px;color:#3df2e0;font-size:16px}.gamehub-match-panel .match-scores{display:flex;gap:12px;margin-top:8px}.gamehub-match-panel .match-scores span{flex:1;padding:8px;border-radius:9px;background:#0e0a20;text-align:center}.gamehub-match-panel .match-result{margin-top:8px;color:#ffd23f;font-size:18px}.gamehub-match-panel .match-ranking{display:grid;gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid #3a2d7a}.gamehub-result-shade{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:20px;background:#080511bb;backdrop-filter:blur(5px)}.gamehub-result-card{width:min(440px,100%);padding:24px;border:1px solid #7664d8;border-radius:22px;background:#171132;color:#f5f2ff;box-shadow:0 22px 70px #000b;text-align:center;font:600 16px/1.5 system-ui,sans-serif}.gamehub-result-card h2{margin:0 0 14px;color:#ffd23f;font-size:clamp(24px,6vw,34px)}.gamehub-result-card .match-ranking{margin:14px 0;text-align:left}.gamehub-play-again{margin-top:16px;padding:12px 24px;border:0;border-radius:12px;background:#3df2e0;color:#111;font:800 16px system-ui,sans-serif;cursor:pointer}.gamehub-result-close{position:absolute;top:8px;right:10px;width:38px;height:38px;border:0;border-radius:50%;background:#ffffff12;color:#fff;font:28px/1 system-ui,sans-serif;cursor:pointer}.gamehub-result-close:hover{background:#ffffff24}`;
   document.head.appendChild(style);
 
   function chooseAndLock(selector, attribute, value) {
@@ -89,12 +89,19 @@ if (matchId) {
     });
     document.body.appendChild(blocker);
   }
-  function showResultPopup(title, ranking) {
+  function showResultPopup(title, ranking, settings = {}) {
     if (document.querySelector(".gamehub-result-shade")) return;
     const shade = document.createElement("div");
     shade.className = "gamehub-result-shade";
     const card = document.createElement("section");
     card.className = "gamehub-result-card";
+    card.style.position = "relative";
+    const close = document.createElement("button");
+    close.className = "gamehub-result-close";
+    close.type = "button";
+    close.setAttribute("aria-label", "Close winner popup");
+    close.textContent = "×";
+    close.addEventListener("click", () => shade.remove());
     const heading = document.createElement("h2");
     heading.textContent = title;
     const ranks = document.createElement("div");
@@ -109,9 +116,11 @@ if (matchId) {
     again.type = "button";
     again.textContent = "Play Again";
     again.addEventListener("click", () => {
-      location.href = `../friends.html?game=${encodeURIComponent(currentGame)}`;
+      sessionStorage.setItem("gameHubReplayGame", currentGame);
+      sessionStorage.setItem("gameHubReplaySettings", JSON.stringify(settings || {}));
+      location.href = location.pathname;
     });
-    card.append(heading, ranks, again);
+    card.append(close, heading, ranks, again);
     shade.appendChild(card);
     document.body.appendChild(shade);
   }
@@ -186,7 +195,7 @@ if (matchId) {
           const left = document.createElement("div");
           left.textContent = `${opponentName} left the match · 2nd`;
           panel.append(winner, left);
-          showResultPopup(`${meName} wins! · 1st`, [`2nd · ${opponentName} left the match`]);
+          showResultPopup(`${meName} wins! · 1st`, [`2nd · ${opponentName} left the match`], room.settings);
           return;
         }
         panel.innerHTML = "";
@@ -232,7 +241,7 @@ if (matchId) {
             ranked.appendChild(line);
           });
           panel.appendChild(ranked);
-          showResultPopup(tied ? "It's a tie!" : `${winnerName} wins!`, [...ranked.children].map((row) => row.textContent));
+          showResultPopup(tied ? "It's a tie!" : `${winnerName} wins!`, [...ranked.children].map((row) => row.textContent), room.settings);
         }
       };
       localSubmit = async (result) => {

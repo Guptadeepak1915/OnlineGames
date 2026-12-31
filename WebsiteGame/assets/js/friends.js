@@ -160,6 +160,7 @@ async function sendInvite(uid) {
       board: Array(9).fill(""),
       turn: "X",
       winner: "",
+      rematchReady: { X: false, O: false },
       createdAt: serverTimestamp(),
     });
   } else {
