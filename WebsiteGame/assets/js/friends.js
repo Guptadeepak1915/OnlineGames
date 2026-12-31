@@ -235,6 +235,10 @@ GAMES.forEach((game) => {
   option.textContent = game.name;
   gameSelect.appendChild(option);
 });
+const requestedGame = new URLSearchParams(location.search).get("game");
+if (GAMES.some((game) => game.folder.replaceAll("/", "") === requestedGame)) {
+  gameSelect.value = requestedGame;
+}
 
 if (!backendReady) {
   tell("Firebase is not connected yet. Add the web app config and deploy the rules from the backend folder to turn on live players.", true);

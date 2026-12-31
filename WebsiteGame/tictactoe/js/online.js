@@ -59,15 +59,24 @@ if (!matchId) {
         const secondName = room.playerNames?.[otherMark] || "Your friend";
         setStatus(`${winnerName} wins — 1st. ${secondName} left — 2nd.`);
         hideNext();
+        showOnlineMatchEnd(`${winnerName} wins!`, [`1st · ${winnerName}`, `2nd · ${secondName} left the match`]);
       } else if (G.over) {
         const winner = room.winner;
-        if (winner === "D") setStatus("Draw! Both players tied for 1st.");
+        if (winner === "D") {
+          setStatus("Draw! Both players tied for 1st.");
+          showOnlineMatchEnd("It's a tie!", ["Both players · 1st"]);
+        }
         else {
           const winnerName = room.playerNames?.[winner] || (winner === myMark ? "You" : "Your friend");
           const secondName = room.playerNames?.[winner === "X" ? "O" : "X"] || (winner === myMark ? "Your friend" : "You");
           setStatus(`${winnerName} wins — 1st. ${secondName} — 2nd.`);
         }
         hideNext();
+        if (winner !== "D") {
+          const winningName = room.playerNames?.[winner] || (winner === myMark ? "You" : "Your friend");
+          const secondName = room.playerNames?.[winner === "X" ? "O" : "X"] || "Your friend";
+          showOnlineMatchEnd(`${winningName} wins!`, [`1st · ${winningName}`, `2nd · ${secondName}`]);
+        }
       }
     }, (error) => {
       document.getElementById("status").textContent = error.message || "Could not connect to this match.";
@@ -101,6 +110,32 @@ if (!matchId) {
       }
     };
   });
+}
+
+function showOnlineMatchEnd(title, lines) {
+  if (document.querySelector(".ttt-match-result-shade")) return;
+  const style = document.createElement("style");
+  style.textContent = ".ttt-match-result-shade{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;background:#080511bb;backdrop-filter:blur(5px)}.ttt-match-result-card{width:min(420px,100%);padding:24px;border:1px solid #7664d8;border-radius:22px;background:#171132;color:#f5f2ff;box-shadow:0 22px 70px #000b;text-align:center;font:600 17px/1.5 system-ui,sans-serif}.ttt-match-result-card h2{margin:0 0 12px;color:#ffd23f;font-size:clamp(25px,7vw,36px)}.ttt-match-result-card button{margin-top:18px;padding:12px 24px;border:0;border-radius:12px;background:#3df2e0;color:#111;font:800 16px system-ui,sans-serif;cursor:pointer}";
+  document.head.appendChild(style);
+  const shade = document.createElement("div");
+  shade.className = "ttt-match-result-shade";
+  const card = document.createElement("section");
+  card.className = "ttt-match-result-card";
+  const heading = document.createElement("h2");
+  heading.textContent = title;
+  card.appendChild(heading);
+  lines.forEach((line) => {
+    const row = document.createElement("div");
+    row.textContent = line;
+    card.appendChild(row);
+  });
+  const again = document.createElement("button");
+  again.type = "button";
+  again.textContent = "Play Again";
+  again.addEventListener("click", () => { location.href = "../friends.html?game=tictactoe"; });
+  card.appendChild(again);
+  shade.appendChild(card);
+  document.body.appendChild(shade);
 }
 
 function winningLine(board) {
