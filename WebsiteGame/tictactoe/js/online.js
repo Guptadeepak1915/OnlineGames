@@ -45,7 +45,12 @@ if (!matchId) {
       updateAll();
       if (G.over) {
         const winner = room.winner;
-        setStatus(winner === "D" ? "Draw!" : winner === myMark ? "You won!" : "Your friend won!");
+        if (winner === "D") setStatus("Draw! Both players tied for 1st.");
+        else {
+          const winnerName = room.playerNames?.[winner] || (winner === myMark ? "You" : "Your friend");
+          const secondName = room.playerNames?.[winner === "X" ? "O" : "X"] || (winner === myMark ? "Your friend" : "You");
+          setStatus(`${winnerName} wins — 1st. ${secondName} — 2nd.`);
+        }
         hideNext();
       }
     }, (error) => {

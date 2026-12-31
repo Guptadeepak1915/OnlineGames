@@ -34,7 +34,13 @@ function button(label, action, className = "social-button") {
     try {
       await action();
     } catch (error) {
-      tell(error.message || "That action could not be completed.", true);
+      const permissionDenied = error.code === "PERMISSION_DENIED" || /permission denied/i.test(error.message || "");
+      tell(
+        permissionDenied
+          ? "Firebase blocked this action. Deploy the latest database rules to enable online matches."
+          : error.message || "That action could not be completed.",
+        true,
+      );
     }
   });
   return el;
@@ -113,6 +119,10 @@ async function sendInvite(uid) {
       game: "tictactoe",
       status: "waiting",
       players: { X: state.uid, O: uid },
+      playerNames: {
+        X: state.profiles[state.uid]?.displayName || "Player 1",
+        O: state.profiles[uid]?.displayName || "Player 2",
+      },
       board: Array(9).fill(""),
       turn: "X",
       winner: "",
@@ -155,7 +165,7 @@ async function acceptInvite(id, invite) {
     location.href = `${game.folder}?invite=${encodeURIComponent(id)}&from=${encodeURIComponent(invite.fromUid)}&to=${encodeURIComponent(state.uid)}`;
     return;
   }
-  await update(ref(db, `scoreMatches/${id}`), { status: "playing" });
+  await set(ref(db, `scoreMatches/${id}/status`), "playing");
   await update(ref(db, `invites/${state.uid}/${id}`), { status: "accepted" });
   location.href = `${game.folder}?match=${encodeURIComponent(id)}&from=${encodeURIComponent(invite.fromUid)}&to=${encodeURIComponent(state.uid)}`;
 }

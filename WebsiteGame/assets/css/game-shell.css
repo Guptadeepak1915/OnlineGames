@@ -107,6 +107,16 @@ html.game-immersive .stage canvas {
   object-fit: contain;
 }
 
+html.game-immersive .stage .overlay {
+  align-items: flex-start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+html.game-immersive .stage .overlay > .card {
+  margin: auto;
+}
+
 html.game-immersive .game-stage-container {
   display: flex;
   align-items: center;

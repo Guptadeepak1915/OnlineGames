@@ -19,7 +19,7 @@ if (matchId) {
   panel.textContent = "Connecting to your live score match…";
   document.body.appendChild(panel);
   const style = document.createElement("style");
-  style.textContent = `.gamehub-match-panel{position:fixed;z-index:99999;right:12px;bottom:12px;width:min(350px,calc(100vw - 24px));padding:14px 16px;border:1px solid #6659a5;border-radius:16px;background:#171132;color:#f5f2ff;box-shadow:0 12px 36px #0008;font:700 14px/1.45 system-ui,sans-serif}.gamehub-match-panel strong{display:block;margin-bottom:4px;color:#3df2e0;font-size:16px}.gamehub-match-panel .match-scores{display:flex;gap:12px;margin-top:8px}.gamehub-match-panel .match-scores span{flex:1;padding:8px;border-radius:9px;background:#0e0a20;text-align:center}.gamehub-match-panel .match-result{margin-top:8px;color:#ffd23f;font-size:18px}`;
+  style.textContent = `.gamehub-match-panel{position:fixed;z-index:99999;right:12px;bottom:12px;width:min(350px,calc(100vw - 24px));padding:14px 16px;border:1px solid #6659a5;border-radius:16px;background:#171132;color:#f5f2ff;box-shadow:0 12px 36px #0008;font:700 14px/1.45 system-ui,sans-serif}.gamehub-match-panel strong{display:block;margin-bottom:4px;color:#3df2e0;font-size:16px}.gamehub-match-panel .match-scores{display:flex;gap:12px;margin-top:8px}.gamehub-match-panel .match-scores span{flex:1;padding:8px;border-radius:9px;background:#0e0a20;text-align:center}.gamehub-match-panel .match-result{margin-top:8px;color:#ffd23f;font-size:18px}.gamehub-match-panel .match-ranking{display:grid;gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid #3a2d7a}`;
   document.head.appendChild(style);
   window.GameHubMatch = {
     submit(value, label = "Score", higherIsBetter = true) {
@@ -61,18 +61,30 @@ if (matchId) {
         scores.className = "match-scores";
         for (const [player, result] of [[meName, mine], [opponentName, theirs]]) {
           const cell = document.createElement("span");
-          cell.textContent = `${player}: ${result ? `${result.value} ${result.label}` : "Playing…"}`;
+          cell.textContent = result ? `${player}: ${result.value} ${result.label} · finished` : `${player}: Playing…`;
           scores.appendChild(cell);
         }
         panel.appendChild(scores);
         if (mine && theirs) {
           const higher = mine.higherIsBetter !== false;
-          const winner = mine.value === theirs.value ? "It's a tie!" : (higher ? mine.value > theirs.value : mine.value < theirs.value) ? `${meName} wins!` : `${opponentName} wins!`;
+          const tied = mine.value === theirs.value;
+          const winnerName = tied ? null : (higher ? mine.value > theirs.value : mine.value < theirs.value) ? meName : opponentName;
           const result = document.createElement("div");
           result.className = "match-result";
-          result.textContent = winner;
+          result.textContent = tied ? "It's a tie! Both players are 1st." : `${winnerName} wins!`;
           panel.appendChild(result);
           summary.textContent = "Both results are in.";
+
+          const ranked = document.createElement("div");
+          ranked.className = "match-ranking";
+          const entries = [[meName, mine], [opponentName, theirs]];
+          if (!tied) entries.sort((a, b) => higher ? b[1].value - a[1].value : a[1].value - b[1].value);
+          entries.forEach(([name, score], index) => {
+            const line = document.createElement("div");
+            line.textContent = `${tied ? "1st (tie)" : index === 0 ? "1st" : "2nd"} — ${name}: ${score.value} ${score.label}`;
+            ranked.appendChild(line);
+          });
+          panel.appendChild(ranked);
         }
       };
       const submit = async (result) => {
