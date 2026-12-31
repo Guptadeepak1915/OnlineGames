@@ -18,6 +18,8 @@ const nameDialog = document.getElementById("nameDialog");
 const nameInput = document.getElementById("nameInput");
 const nameError = document.getElementById("nameError");
 const gameSelect = document.getElementById("gameSelect");
+const inviteSettingsWrap = document.getElementById("inviteSettingsWrap");
+const inviteSetting = document.getElementById("inviteSetting");
 const state = { uid: null, profiles: {}, presence: {}, friends: {}, requests: {}, invites: {} };
 
 function tell(message, error = false) {
@@ -86,6 +88,37 @@ function selectedGame() {
   return game || GAMES[0];
 }
 
+function renderInviteSettings() {
+  const gameId = gameSelect.value;
+  inviteSettingsWrap.hidden = false;
+  inviteSetting.replaceChildren();
+  const optionSets = {
+    slidingpuzzlemaster: { label: "Board size", values: [[3, "3 × 3 · Easy"], [4, "4 × 4 · Medium"], [5, "5 × 5 · Hard"]], key: "boardSize" },
+    woodennumberpuzzle: { label: "Board size", values: [[3, "3 × 3 · Easy"], [4, "4 × 4 · Medium"], [5, "5 × 5 · Hard"]], key: "boardSize" },
+    sudoku: { label: "Difficulty", values: [["easy", "Easy"], ["medium", "Medium"], ["hard", "Hard"]], key: "difficulty" },
+    fourinarow: { label: "Difficulty", values: [["easy", "Easy"], ["medium", "Medium"], ["hard", "Hard"]], key: "difficulty" },
+  };
+  const config = optionSets[gameId];
+  if (!config) {
+    inviteSettingsWrap.hidden = true;
+    return null;
+  }
+  inviteSettingsWrap.querySelector("label").textContent = config.label;
+  for (const [value, label] of config.values) {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    inviteSetting.appendChild(option);
+  }
+  return config;
+}
+
+function selectedMatchSettings() {
+  if (inviteSettingsWrap.hidden) return null;
+  const key = ["slidingpuzzlemaster", "woodennumberpuzzle"].includes(gameSelect.value) ? "boardSize" : "difficulty";
+  return { [key]: key === "boardSize" ? Number(inviteSetting.value) : inviteSetting.value };
+}
+
 async function sendRequest(uid) {
   if (uid === state.uid) return;
   const current = await get(ref(db, `friends/${state.uid}/${uid}`));
@@ -112,6 +145,7 @@ async function acceptRequest(fromUid) {
 
 async function sendInvite(uid) {
   const game = selectedGame();
+  const settings = selectedMatchSettings();
   const inviteRef = push(ref(db, `invites/${uid}`));
   const gameId = game.folder.replaceAll("/", "");
   if (gameId === "tictactoe") {
@@ -137,6 +171,7 @@ async function sendInvite(uid) {
         O: { uid, name: state.profiles[uid]?.displayName || "Player 2" },
       },
       results: {},
+      settings,
       createdAt: serverTimestamp(),
     });
   }
@@ -144,6 +179,7 @@ async function sendInvite(uid) {
     fromUid: state.uid,
     fromName: state.profiles[state.uid]?.displayName || "GameHub player",
     game: game.folder.replaceAll("/", ""),
+    settings,
     status: "pending",
     createdAt: serverTimestamp(),
   });
@@ -224,7 +260,13 @@ function render() {
     inviteEntries.forEach(([id, invite]) => {
       const profile = state.profiles[invite.fromUid] || { displayName: invite.fromName };
       const game = GAMES.find((item) => item.folder.replaceAll("/", "") === invite.game);
-      invitesList.appendChild(playerRow(profile, `Invited you to ${game?.name || "a game"}`, [button("Accept", () => acceptInvite(id, invite)), button("Ignore", () => update(ref(db, `invites/${state.uid}/${id}`), { status: "declined" }), "social-button secondary")]));
+      const settingsLabel = invite.settings?.boardSize
+        ? `${invite.settings.boardSize} × ${invite.settings.boardSize}`
+        : invite.settings?.difficulty
+          ? invite.settings.difficulty[0].toUpperCase() + invite.settings.difficulty.slice(1)
+          : "";
+      const inviteLabel = `Invited you to ${game?.name || "a game"}${settingsLabel ? ` · ${settingsLabel}` : ""}`;
+      invitesList.appendChild(playerRow(profile, inviteLabel, [button("Accept", () => acceptInvite(id, invite)), button("Ignore", () => update(ref(db, `invites/${state.uid}/${id}`), { status: "declined" }), "social-button secondary")]));
     });
   }
 }
@@ -235,10 +277,12 @@ GAMES.forEach((game) => {
   option.textContent = game.name;
   gameSelect.appendChild(option);
 });
+gameSelect.addEventListener("change", renderInviteSettings);
 const requestedGame = new URLSearchParams(location.search).get("game");
 if (GAMES.some((game) => game.folder.replaceAll("/", "") === requestedGame)) {
   gameSelect.value = requestedGame;
 }
+renderInviteSettings();
 
 if (!backendReady) {
   tell("Firebase is not connected yet. Add the web app config and deploy the rules from the backend folder to turn on live players.", true);

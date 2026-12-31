@@ -31,7 +31,14 @@ if (matchId) {
   style.textContent = `.gamehub-match-panel{position:fixed;z-index:99999;right:12px;bottom:12px;width:min(350px,calc(100vw - 24px));padding:14px 16px;border:1px solid #6659a5;border-radius:16px;background:#171132;color:#f5f2ff;box-shadow:0 12px 36px #0008;font:700 14px/1.45 system-ui,sans-serif}.gamehub-match-panel strong{display:block;margin-bottom:4px;color:#3df2e0;font-size:16px}.gamehub-match-panel .match-scores{display:flex;gap:12px;margin-top:8px}.gamehub-match-panel .match-scores span{flex:1;padding:8px;border-radius:9px;background:#0e0a20;text-align:center}.gamehub-match-panel .match-result{margin-top:8px;color:#ffd23f;font-size:18px}.gamehub-match-panel .match-ranking{display:grid;gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid #3a2d7a}.gamehub-result-shade{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:20px;background:#080511bb;backdrop-filter:blur(5px)}.gamehub-result-card{width:min(440px,100%);padding:24px;border:1px solid #7664d8;border-radius:22px;background:#171132;color:#f5f2ff;box-shadow:0 22px 70px #000b;text-align:center;font:600 16px/1.5 system-ui,sans-serif}.gamehub-result-card h2{margin:0 0 14px;color:#ffd23f;font-size:clamp(24px,6vw,34px)}.gamehub-result-card .match-ranking{margin:14px 0;text-align:left}.gamehub-play-again{margin-top:16px;padding:12px 24px;border:0;border-radius:12px;background:#3df2e0;color:#111;font:800 16px system-ui,sans-serif;cursor:pointer}`;
   document.head.appendChild(style);
 
-  function startInvitedGame(game) {
+  function chooseAndLock(selector, attribute, value) {
+    const options = [...document.querySelectorAll(selector)];
+    const selected = options.find((option) => option.dataset[attribute] === String(value));
+    selected?.click();
+    options.forEach((option) => { option.disabled = true; });
+  }
+
+  function startInvitedGame(game, settings = {}) {
     if (matchGameStarted) return;
     matchGameStarted = true;
     // Every invite is bound to its room's game. Start that game's existing
@@ -43,10 +50,23 @@ if (matchId) {
       bricksbreakerquest: () => document.getElementById("playBtn")?.click(),
       wordfill: () => document.getElementById("playBtn")?.click(),
       snakerush: () => document.getElementById("snPlay")?.click(),
-      fourinarow: () => document.querySelector('[data-diff="easy"]')?.click(),
-      sudoku: () => document.getElementById("btnPractice")?.click(),
-      slidingpuzzlemaster: () => document.getElementById("btnPlay")?.click(),
-      woodennumberpuzzle: () => document.getElementById("btnPlay")?.click(),
+      fourinarow: () => {
+        const difficulty = ["easy", "medium", "hard"].includes(settings.difficulty) ? settings.difficulty : "easy";
+        chooseAndLock("#menu [data-diff], [data-diff]", "diff", difficulty);
+      },
+      sudoku: () => {
+        const difficulty = ["easy", "medium", "hard"].includes(settings.difficulty) ? settings.difficulty : "easy";
+        chooseAndLock("#diffOpts [data-diff]", "diff", difficulty);
+        document.getElementById("btnPractice")?.click();
+      },
+      slidingpuzzlemaster: () => {
+        chooseAndLock(".level[data-size]", "size", [3, 4, 5].includes(Number(settings.boardSize)) ? settings.boardSize : 4);
+        document.getElementById("btnPlay")?.click();
+      },
+      woodennumberpuzzle: () => {
+        chooseAndLock(".level[data-size]", "size", [3, 4, 5].includes(Number(settings.boardSize)) ? settings.boardSize : 4);
+        document.getElementById("btnPlay")?.click();
+      },
       woodblock: () => document.getElementById("btnPlay")?.click(),
       fruitslice: () => document.getElementById("playBtn")?.click(),
       targethit: () => document.getElementById("playBtn")?.click(),
@@ -233,7 +253,7 @@ if (matchId) {
           blockWrongGame();
         }
         else {
-          if (room.status === "playing") startInvitedGame(room.game);
+          if (room.status === "playing") startInvitedGame(room.game, room.settings || {});
           if (room.results?.[opponent]) {
             opponentFinished = true;
             if (!room.results?.[mark] && forceStopGames.has(room.game)) stopForOpponent();
