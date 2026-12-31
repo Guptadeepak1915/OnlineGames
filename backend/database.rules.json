@@ -11,6 +11,7 @@
       }
     },
     "presence": {
+      ".read": "auth != null",
       "$uid": {
         ".read": "auth != null",
         "$session": {
@@ -48,6 +49,13 @@
           ".write": "auth != null && ((auth.uid === newData.child('fromUid').val() && !data.exists()) || (auth.uid === $toUid && data.exists()))",
           ".validate": "!newData.exists() || (newData.hasChildren(['fromUid', 'fromName', 'game', 'status', 'createdAt']) && newData.child('game').isString() && newData.child('status').isString())"
         }
+      }
+    },
+    "matches": {
+      "$matchId": {
+        ".read": "auth != null && (auth.uid === data.child('players').child('X').val() || auth.uid === data.child('players').child('O').val())",
+        ".write": "auth != null && ((!data.exists() && auth.uid === newData.child('players').child('X').val()) || (auth.uid === data.child('players').child('O').val() && data.child('status').val() === 'waiting' && newData.child('status').val() === 'playing') || (data.child('status').val() === 'playing' && auth.uid === data.child('players').child(data.child('turn').val()).val()))",
+        ".validate": "newData.hasChildren(['game', 'status', 'players', 'board', 'turn', 'winner']) && newData.child('game').val() === 'tictactoe' && newData.child('players').hasChildren(['X', 'O']) && newData.child('board').hasChildren(['0', '1', '2', '3', '4', '5', '6', '7', '8']) && (newData.child('turn').val() === 'X' || newData.child('turn').val() === 'O')"
       }
     }
   }

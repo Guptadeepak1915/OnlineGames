@@ -107,6 +107,17 @@ async function acceptRequest(fromUid) {
 async function sendInvite(uid) {
   const game = selectedGame();
   const inviteRef = push(ref(db, `invites/${uid}`));
+  if (game.folder.replaceAll("/", "") === "tictactoe") {
+    await set(ref(db, `matches/${inviteRef.key}`), {
+      game: "tictactoe",
+      status: "waiting",
+      players: { X: state.uid, O: uid },
+      board: Array(9).fill(""),
+      turn: "X",
+      winner: "",
+      createdAt: serverTimestamp(),
+    });
+  }
   await set(inviteRef, {
     fromUid: state.uid,
     fromName: state.profiles[state.uid]?.displayName || "GameHub player",
@@ -114,13 +125,26 @@ async function sendInvite(uid) {
     status: "pending",
     createdAt: serverTimestamp(),
   });
+  if (game.folder.replaceAll("/", "") === "tictactoe") {
+    onValue(inviteRef, (snap) => {
+      if (snap.val()?.status === "accepted") {
+        location.href = `../tictactoe/?invite=${encodeURIComponent(inviteRef.key)}&from=${encodeURIComponent(state.uid)}&to=${encodeURIComponent(uid)}`;
+      }
+    });
+  }
   tell(`Game invite sent to ${state.profiles[uid]?.displayName || "player"}.`);
 }
 
 async function acceptInvite(id, invite) {
-  await update(ref(db, `invites/${state.uid}/${id}`), { status: "accepted" });
   const game = GAMES.find((item) => item.folder.replaceAll("/", "") === invite.game);
   if (!game) return tell("That game is no longer available.", true);
+  if (invite.game === "tictactoe") {
+    await update(ref(db, `matches/${id}`), { status: "playing" });
+    await update(ref(db, `invites/${state.uid}/${id}`), { status: "accepted" });
+    location.href = `../${game.folder}?invite=${encodeURIComponent(id)}&from=${encodeURIComponent(invite.fromUid)}&to=${encodeURIComponent(state.uid)}`;
+    return;
+  }
+  await update(ref(db, `invites/${state.uid}/${id}`), { status: "accepted" });
   location.href = `../${game.folder}?invite=${encodeURIComponent(id)}`;
 }
 

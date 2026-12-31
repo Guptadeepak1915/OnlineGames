@@ -26,4 +26,5 @@ export const push = sdk ? databaseSdk.push : unavailable;
 export const remove = sdk ? databaseSdk.remove : unavailable;
 export const onValue = sdk ? databaseSdk.onValue : unavailable;
 export const onDisconnect = sdk ? databaseSdk.onDisconnect : unavailable;
+export const runTransaction = sdk ? databaseSdk.runTransaction : unavailable;
 export const serverTimestamp = sdk ? databaseSdk.serverTimestamp : unavailable;

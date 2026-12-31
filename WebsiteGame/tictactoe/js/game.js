@@ -19,6 +19,7 @@ const G = {
   round: 0,
   wins: 0,
   p2: { X: 0, O: 0, D: 0 },
+  onlineMark: null,
 };
 
 /* ---------- Start ---------- */
@@ -56,6 +57,10 @@ function nextRound() {
 
 /* ---------- Moves ---------- */
 function cellClick(i) {
+  if (G.mode === "online") {
+    window.onlineCellClick?.(i);
+    return;
+  }
   if (G.state !== "play" || G.over || G.busy || G.board[i]) return;
   if (G.mode === "cpu" && G.turn !== "X") return;
   place(i);
@@ -133,6 +138,10 @@ function finish(lost) {
 // "End game" button: finish the run (cpu) or go back to the menu (two players)
 function endGame() {
   if (G.state !== "play") return;
+  if (G.mode === "online") {
+    location.href = "../friends.html";
+    return;
+  }
   if (G.mode === "cpu") finish(false);
   else {
     G.state = "menu";

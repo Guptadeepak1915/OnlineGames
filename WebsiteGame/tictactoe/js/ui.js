@@ -35,6 +35,7 @@ function updateAll(justPlaced) {
       G.over ||
       G.busy ||
       G.state !== "play" ||
+      (G.mode === "online" && G.turn !== G.onlineMark) ||
       (G.mode === "cpu" && G.turn !== "X");
     el.setAttribute(
       "aria-label",
@@ -44,14 +45,18 @@ function updateAll(justPlaced) {
   updateHUD();
   if (!G.over && G.state === "play") {
     setStatus(
-      G.mode === "cpu"
+      G.mode === "online"
+        ? G.turn === G.onlineMark
+          ? "Your turn (" + G.onlineMark + ")"
+          : "Waiting for your friend..."
+        : G.mode === "cpu"
         ? G.turn === "X"
           ? "Your turn (X)"
           : "Computer is thinking..."
         : `${G.turn}'s turn`,
     );
   }
-  $("endBtn").textContent = G.mode === "cpu" ? "End game" : "Change mode";
+  $("endBtn").textContent = G.mode === "cpu" ? "End game" : G.mode === "online" ? "Leave game" : "Change mode";
 }
 
 function updateHUD() {
